@@ -2,9 +2,9 @@
 
 The simulated datasets and trained models behind every result in this
 project are attached to the
-[v1.0 release](https://github.com/boogman14/inf_minesweeper/releases/tag/v1.0),
+[v1.0 release](https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.0),
 and the models and self-play games added in `04_ranking.ipynb` to the 
-[v1.1 release](https://github.com/boogman14/inf_minesweeper/releases/tag/v1.1)
+[v1.1 release](https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.1)
 not tracked in git. With them, every notebook runs with `RUN_EXPENSIVE = False`
 and reproduces the published numbers without simulating or training anything.
 
@@ -21,13 +21,13 @@ and reproduces the published numbers without simulating or training anything.
 From the repo root, so the files land where the notebooks expect them:
 
 ```bash
-gh release download v1.0 --repo boogman14/inf_minesweeper
+gh release download v1.0 --repo jacob-boughter/inf_minesweeper
 sha256sum -c SHA256SUMS
 unzip inf_minesweeper_data_v1.0.zip
 unzip inf_minesweeper_models_v1.0.zip
 
 # only needed for 04_ranking.ipynb's models and self-play games
-gh release download v1.1 --repo boogman14/inf_minesweeper --clobber
+gh release download v1.1 --repo jacob-boughter/inf_minesweeper --clobber
 sha256sum -c SHA256SUMS
 unzip inf_minesweeper_ranking_v1.1.zip
 ```
@@ -35,7 +35,7 @@ unzip inf_minesweeper_ranking_v1.1.zip
 Without the GitHub CLI, download the files from the release page, or:
 
 ```bash
-base=https://github.com/boogman14/inf_minesweeper/releases/download/v1.0
+base=https://github.com/jacob-boughter/inf_minesweeper/releases/download/v1.0
 curl -LO $base/inf_minesweeper_data_v1.0.zip
 curl -LO $base/inf_minesweeper_models_v1.0.zip
 curl -LO $base/inf_minesweeper_ranking_v1.1.zip

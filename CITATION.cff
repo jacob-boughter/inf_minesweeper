@@ -21,8 +21,8 @@ version: v1.1
 doi: 10.5281/zenodo.25077141
 date-released: 2026-12-23
 license: Apache-2.0
-repository-code: https://github.com/boogman14/inf_minesweeper
-url: https://github.com/boogman14/inf_minesweeper/releases/tag/v1.0
+repository-code: https://github.com/jacob-boughter/inf_minesweeper
+url: https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.0
 keywords:
   - minesweeper
   - probability estimation
