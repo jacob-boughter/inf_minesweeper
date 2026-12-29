@@ -3,8 +3,10 @@
 The simulated datasets and trained models behind every result in this
 project are attached to the
 [v1.0 release](https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.0),
-and the models and self-play games added in `04_ranking.ipynb` to the 
-[v1.1 release](https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.1)
+and the models, self-play games added in `04_ranking.ipynb` to the 
+[v1.1 release](https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.1),
+and the listwise and LightGBM models to the 
+[v1.2 release](https://github.com/jacob-boughter/inf_minesweeper/releases/tag/v1.2)
 not tracked in git. With them, every notebook runs with `RUN_EXPENSIVE = False`
 and reproduces the published numbers without simulating or training anything.
 
@@ -15,6 +17,8 @@ and reproduces the published numbers without simulating or training anything.
 | v1.0 | `SHA256SUMS` | Checksums of the two zips |
 | v1.1 | `inf_minesweeper_ranking_v1.1.zip` | 15 trained models in `results/pickles/` and their self-play games in `data/raw/eval` |
 | v1.1 | `SHA256SUMS` | Checksum of the zip |
+| v1.2 | `inf_minesweeper_ranking_v1.2.zip` | 11 models in `results/pickles/` and their self-play games in `data/raw/eval/`: `cnn9_list*`, `lgb5_soft*`, `lgb5_rank*`, `lgb5_bce_s*` |
+| v1.2 | `SHA256SUMS` | Checksum of the zip |
 
 ## Download
 
@@ -30,16 +34,24 @@ unzip inf_minesweeper_models_v1.0.zip
 gh release download v1.1 --repo jacob-boughter/inf_minesweeper --clobber
 sha256sum -c SHA256SUMS
 unzip inf_minesweeper_ranking_v1.1.zip
-```
+
+# only needed for the listwise and LightGBM models in 04_ranking.ipynb
+gh release download v1.2 --repo jacob-boughter/inf_minesweeper --clobber
+sha256sum -c SHA256SUMS
+unzip inf_minesweeper_ranking_v1.2.zip
 
 Without the GitHub CLI, download the files from the release page, or:
 
 ```bash
-base=https://github.com/jacob-boughter/inf_minesweeper/releases/download/v1.0
-curl -LO $base/inf_minesweeper_data_v1.0.zip
-curl -LO $base/inf_minesweeper_models_v1.0.zip
-curl -LO $base/inf_minesweeper_ranking_v1.1.zip
-curl -LO $base/SHA256SUMS
+gh_dl=https://github.com/jacob-boughter/inf_minesweeper/releases/download
+curl -fLO $gh_dl/v1.0/inf_minesweeper_data_v1.0.zip
+curl -fLO $gh_dl/v1.0/inf_minesweeper_models_v1.0.zip
+curl -fL  $gh_dl/v1.0/SHA256SUMS -o SHA256SUMS_v1.0
+curl -fLO $gh_dl/v1.1/inf_minesweeper_ranking_v1.1.zip
+curl -fL  $gh_dl/v1.1/SHA256SUMS -o SHA256SUMS_v1.1
+curl -fLO $gh_dl/v1.2/inf_minesweeper_ranking_v1.2.zip
+curl -fL  $gh_dl/v1.2/SHA256SUMS -o SHA256SUMS_v1.2
+sha256sum -c SHA256SUMS_v1.0 SHA256SUMS_v1.1 SHA256SUMS_v1.2
 ```
 
 ## Datasets
@@ -54,17 +66,19 @@ inner 5×5. Seed ranges never overlap, so no game appears in two datasets.
 | `raw/shift_p020.npz` | 1,000 | 100,000–100,999 | 0.20 | Oracle, random 10% of the time | 238,579 | Density shift |
 | `raw/shift_p022.npz` | 1,000 | 100,000–100,999 | 0.22 | Oracle, random 10% of the time | 841,424 | Density shift |
 | `raw/played/<guesser>.npz` (6 files) | 1,000 each | 200,000–200,999 | 0.21 | The named guesser, always | 329,179–500,654 | Policy shift; `lgb5`, `cnn9_sym` and `oracle` are also the extra training data for one round of DAgger and its control |
-| `raw/eval/<guesser>.npz` (30 files) | 1,000 each | 300,000–300,999 | 0.21 | The named guesser, always | 334,166–524,325 | Self-play scores of all guessers, including the DAgger, control, weighting and ranking models |
+| `raw/eval/<guesser>.npz` (41 files) | 1,000 each | 300,000–300,999 | 0.21 | The named guesser, always | 334,166–524,325 | Self-play scores of all guessers, including the DAgger, control, weighting and ranking models |
 | `raw/dagger/<model>_round<r>.npz` (6 files) | 1,000 each | Round 1: 400,000–400,999; round 2: 410,000–410,999; round 3: 420,000–420,999 | 0.21 | The model from round r − 1 | 459,976–536,053 | Training data added in round r of multi-round DAgger |
 | `processed/missed_<model>.npz` (2 files) | | | | | 2,682,660 | Weighting experiment (below) |
 
 Guesser names: `random`, `oracle`, `logistic` (8 features), `lgb5`
 (LightGBM 5×5), `cnn9` and `cnn9_sym` (CNN 9×9, plain and symmetrized), and
 the retrained models `*_dagg`, `*_ctrl` and `hard_{lgb,cnn}_w{1,3,10}`,
-and the CNNs retrained with other targets, `cnn9_soft`, `cnn9_soft_s{1..7}`
-and `cnn9_bce_s{1..7}`, described in the README. `played/` holds the first
-six; `eval/` holds `random`, `oracle`, `logistic`, `lgb5`, `cnn9_sym`, the ten
-retrained models and, from v1.1, the 15 CNNs with other targets.
+and the models retrained with other targets, `cnn9_soft`, `cnn9_soft_s{1..7}`,
+`cnn9_bce_s{1..7}`, `cnn9_list`, `cnn9_list_s{1,2}`, `lgb5_soft`, `lgb5_soft_s{1,2}`,
+`lgb5_rank`, `lgb5_rank_s{1,2}`, and `lgb5_bce_s{1,2}` described in the README. 
+`played/` holds the first six; `eval/` holds `random`, `oracle`, `logistic`, 
+`lgb5`, `cnn9_sym`, the ten retrained models and, from v1.1 and v1.2, the models 
+with other targets.
 
 A game with no forced guess contributes no rows, so a dataset's rows can come
 from slightly fewer games than it played (4,996 of 5,000 in
