@@ -17,7 +17,7 @@ type: software
 authors:
   - given-names: Jacob C.
     family-names: Boughter
-version: v1.1
+version: v1.2
 doi: 10.5281/zenodo.25077141
 date-released: 2026-12-23
 license: Apache-2.0

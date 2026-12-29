@@ -178,6 +178,10 @@ training.
 | `hard_lgb_w{1,3,10}.pkl`, `hard_cnn_w{1,3,10}.pkl` | Missed positions weighted 1 (control), 3 and 10 |
 | `cnn9_soft.pkl`, `cnn9_soft_s{1..7}.pkl` | CNN 9×9 fitted to the oracle's probability `q` (`loss="soft"`), seeds 0–7 (v1.1) |
 | `cnn9_bce_s{1..7}.pkl` | CNN 9×9 fitted to the label `y` as before, seeds 1–7: seed controls for `cnn9_sym` (v1.1) |
+| `cnn9_list.pkl`, `cnn9_list_s{1,2}.pkl` | CNN 9×9, `soft` plus the listwise term (τ = 0.3, λ = 0.3), seeds 0–2 (v1.2) |
+| `lgb5_soft.pkl`, `lgb5_soft_s{1,2}.pkl` | LightGBM 5×5 fitted to `q` (cross-entropy objective), seeds 0–2 (v1.2) |
+| `lgb5_rank.pkl`, `lgb5_rank_s{1,2}.pkl` | LightGBM 5×5 lambdarank on grades of `q`, seeds 0–2; `predict` returns scores, not probabilities (v1.2) |
+| `lgb5_bce_s{1,2}.pkl` | LightGBM 5×5 as the original, seeds 1–2: seed controls for `lgb5` (v1.2) |
 
 Every model has `predict(windows)`, which returns mine probabilities:
 
@@ -197,7 +201,8 @@ p = model.predict(d["window"][:1000])
   needs the library versions in `requirements.txt`.
 - **Only load pickles you trust.** Unpickling can run arbitrary code. Check
   the zip against `SHA256SUMS` before you load anything from it.
-- The v1.1 models need the v1.1 code or later; the v1.0 models load with either.
+- The v1.1 and v1.2 models need the code of their release or later; the v1.0 
+  models load with either.
 
 ## Regenerating the data
 
