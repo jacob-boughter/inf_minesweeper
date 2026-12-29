@@ -2,9 +2,12 @@
 .vscode/
 data/*
 !data/screenshots
+results/*
+!results/figures/
 results/figures/*
 !results/figures/final_*.png
-results/pickles/
+!results/tables/
+!results/*.md
 __pycache__/
 .ipynb_checkpoints/
 *.egg-info/

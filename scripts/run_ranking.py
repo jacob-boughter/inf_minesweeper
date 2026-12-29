@@ -38,16 +38,20 @@ SEED0, GAMES = 300_000, 1000
 
 # base name -> (constructor taking a seed, original model it is compared with)
 MODELS = {
-    "cnn9_soft":        (lambda seed: ConvNeuralNet(layers=4, loss="soft", seed=seed), "cnn9_sym"),
     "cnn9_bce":         (lambda seed: ConvNeuralNet(layers=4, loss="bce", seed=seed), "cnn9_sym"),
+    "cnn9_soft":        (lambda seed: ConvNeuralNet(layers=4, loss="soft", seed=seed), "cnn9_sym"),
     "cnn9_list":        (lambda seed: ConvNeuralNet(layers=4, loss="listwise", tau=0.3,
                                                rank_weight=0.3, seed=seed), "cnn9_sym"),
     
+    "lgb5_bce":         (lambda seed: GradientBoosted(k=5, loss="bce", **_lgb_seed(seed)), "lgb5"),
     "lgb5_soft":        (lambda seed: GradientBoosted(k=5, loss="soft", **_lgb_seed(seed)), "lgb5"),
     "lgb5_rank":        (lambda seed: GradientBoosted(k=5, loss="rank", **_lgb_seed(seed)), "lgb5"),
 }
 
-FIRST_SEED = {"cnn9_bce": 1}
+FAMILY = {"cnn9": "CNN 9×9", "lgb5": "LightGBM 5×5"}
+TARGET = {"list": "listwise"}
+ORIGINAL = {"cnn9_sym": ("cnn9_bce", 0), "lgb5": ("lgb5_bce", 0)}
+FIRST_SEED = {"cnn9_bce": 1, "lgb5_bce": 1}
 
 
 def _lgb_seed(seed: int) -> dict:
@@ -66,6 +70,20 @@ def _shrink(model):
     else:
         model.params["n_estimators"] = 5
     return model
+
+
+def describe(model:str) -> tuple[str, str, str, int]:
+    """(base, family, target, seed) from a model name like `cnn9_soft_s3`"""
+    if model in ORIGINAL:
+        base, seed = ORIGINAL[model]
+    else:
+        base, _, s = model.rpartition("_s")
+        if s.isdigit():
+            seed = int(s)
+        else:
+            base, seed = model, 0
+    prefix, target = base.split("_", 1)
+    return base, FAMILY[prefix], TARGET.get(target, target), seed
 
 
 def main() -> None:
@@ -171,7 +189,6 @@ def main() -> None:
         p = model.predict(W[test])
         r = evaluate(y[test], p, q[test], game[test], pos[test], baseline_p=base)
         row: dict[str, Any] = dict(model=name, 
-                                   base=runs[name][0] if name in runs else {"cnn9_sym": "cnn9_bce", "lgb5": "lgb5_bce"}[name],
                                    compared_with="" if is_orig else MODELS[runs[name][0]][1],
                                    test_regret=r["regret"], 
                                    agreement=r["agreement"],
@@ -198,11 +215,14 @@ def main() -> None:
     if os.path.exists(path):
         old = pd.read_csv(path)
         out = pd.concat([old[~old.model.isin(out.model)], out], ignore_index=True)
-    out = out.sort_values(["base", "model"]).reset_index(drop=True)
-    out.to_csv(path , index=False, float_format="%.4f")
+    out[["base", "family", "target", "seed"]] = [describe(m) for m in out.model]
+    out = out.sort_values(["family", "target", "seed"]).reset_index(drop=True)
+    front = ["family", "target", "seed", "model"]
+    out = out[front + [c for c in out.columns if c not in front + ["base"]] + ["base"]]
+    out.to_csv(path, index=False, float_format="%.4f")
     print(out.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     
-    summary = (out.groupby("base")[["test_regret", "sp_regret", "ratio", "score"]].agg(["mean", "std", "count"]))
+    summary = (out.groupby(["family", "target"])[["test_regret", "sp_regret", "ratio", "score"]].agg(["mean", "std", "count"]))
     print(summary.round(3))
     summary.to_csv(f"{out_dir}/ranking_seeds.csv")
 
